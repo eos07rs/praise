@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1e1b4b" />
+  <title>PraiseNote - 찬양 인도자 노트 & 콘티</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar hiding for horizontal pill lists */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Safe area padding for iOS home indicator */
+    .pb-safe {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-safe {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-indigo-950 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-400 text-indigo-950 flex items-center justify-center font-bold shadow-sm">
+          <i data-lucide="music" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight leading-tight">PraiseNote</h1>
+          <p class="text-[11px] text-indigo-200 leading-tight">찬양 인도자 곡 & 콘티 노트</p>
+        </div>
+      </div>
+      <div id="header-action-area">
+        <!-- Dynamic contextual action button -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-4 pb-safe">
+
+    <!-- ==================== TAB 1: 찬양 보관함 (SONG LIBRARY) ==================== -->
+    <section id="tab-library" class="space-y-4">
+      <!-- Search & Add Bar -->
+      <div class="flex gap-2">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="search-song-input"
+            placeholder="찬양 제목이나 메모 검색..."
+            class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+          />
+          <button
+            id="clear-search-btn"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+            title="검색어 지우기"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <button
+          onclick="openSongModal()"
+          class="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold px-4 py-2.5 rounded-xl text-sm flex items-center gap-1.5 shadow-sm shrink-0 transition"
+        >
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>새 찬양</span>
+        </button>
+      </div>
+
+      <!-- Key Filter Pills -->
+      <div class="space-y-2">
+        <!-- Category Filter Bar -->
+        <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1" id="category-filter-bar">
+            <!-- Populated by JS -->
+          </div>
+          <button
+            type="button"
+            onclick="openCategoryModal()"
+            class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-slate-200/80 hover:bg-slate-300/80 text-slate-700 flex items-center gap-1 shrink-0 transition"
+            title="카테고리 추가 및 관리"
+          >
+            <i data-lucide="folder-cog" class="w-3.5 h-3.5"></i>
+            <span>관리</span>
+          </button>
+        </div>
+
+        <!-- Key Filter Bar -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="key-filter-bar">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Song Count & Sort Info -->
+      <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+        <span id="song-count-label">총 0곡</span>
+        <span>카드를 눌러 수정하거나 콘티에 담을 수 있습니다</span>
+      </div>
+
+      <!-- Song List Container -->
+      <div id="song-list-container" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 콘티 짜기 (SETLIST BUILDER) ==================== -->
+    <section id="tab-setlist" class="hidden space-y-4">
+      <!-- Setlist Selector & Create Header -->
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="setlist-select" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">선택된 콘티</label>
+          <button
+            onclick="openNewSetlistModal()"
+            class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg flex items-center gap-1 transition"
+          >
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+            <span>새 콘티 만들기</span>
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <select
+            id="setlist-select"
+            onchange="handleSetlistChange(this.value)"
+            class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <!-- Populated by JS -->
+          </select>
+          <button
+            id="delete-setlist-btn"
+            onclick="confirmDeleteSetlist()"
+            class="p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl border border-slate-200 transition"
+            title="현재 콘티 삭제"
+          >
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Setlist Action Buttons -->
+        <div id="setlist-toolbar" class="grid grid-cols-3 gap-2 pt-1">
+          <button
+            onclick="openSongPickerModal()"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-2 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition"
+          >
+            <i data-lucide="list-plus" class="w-4 h-4"></i>
+            <span>곡 추가</span>
+          </button>
+          <button
+            onclick="copySetlistToClipboard()"
+            class="bg-amber-400 hover:bg-amber-500 text-indigo-950 font-semibold py-2.5 px-2 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>카톡 복사</span>
+          </button>
+          <button
+            onclick="openWorshipMode()"
+            class="bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2.5 px-2 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition"
+          >
+            <i data-lucide="maximize-2" class="w-4 h-4"></i>
+            <span>예배 모드</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Setlist Songs Container -->
+      <div id="active-setlist-container" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 백업 및 관리 (BACKUP & SETTINGS) ==================== -->
+    <section id="tab-backup" class="hidden space-y-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl shrink-0">
+            <i data-lucide="shield-check" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">데이터 안전 보관 안내</h2>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              이 앱은 별도 서버 없이 현재 사용 중인 기기(브라우저)에 모든 찬양과 콘티를 100% 무료로 저장합니다. 브라우저 캐시를 지우거나 휴대폰을 바꿀 때를 대비해 주기적으로 백업 파일을 저장해 두세요.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-center">
+            <div class="text-xs text-slate-500">저장된 찬양</div>
+            <div id="stat-songs-count" class="text-xl font-bold text-indigo-700 mt-0.5">0곡</div>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-center">
+            <div class="text-xs text-slate-500">저장된 콘티</div>
+            <div id="stat-setlists-count" class="text-xl font-bold text-indigo-700 mt-0.5">0개</div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-2">
+          <button
+            onclick="exportDataJSON()"
+            class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 shadow-sm transition"
+          >
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>백업 파일 내보내기 (.json)</span>
+          </button>
+
+          <label class="w-full py-3 px-4 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer transition">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>백업 파일 불러오기 (.json)</span>
+            <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importDataJSON(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Mobile Home Screen Tip -->
+      <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200/80 space-y-2">
+        <div class="flex items-center gap-2 text-amber-900 font-bold text-sm">
+          <i data-lucide="smartphone" class="w-4 h-4 text-amber-600"></i>
+          <span>스마트폰 앱처럼 쓰는 방법</span>
+        </div>
+        <ul class="text-xs text-amber-900/90 space-y-1.5 list-disc pl-4 leading-relaxed">
+          <li><strong>아이폰(Safari):</strong> 하단 공유 버튼(네모 위 화살표) → <strong>'홈 화면에 추가'</strong> 선택</li>
+          <li><strong>갤럭시(Chrome):</strong> 우측 상단 점 3개 메뉴 → <strong>'홈 화면에 추가'</strong> 또는 <strong>'앱 설치'</strong> 선택</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 bottom-nav-safe shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
+    <div class="max-w-3xl mx-auto grid grid-cols-3">
+      <button
+        onclick="switchTab('library')"
+        id="nav-btn-library"
+        class="py-2.5 flex flex-col items-center justify-center gap-1 text-indigo-600 font-semibold transition"
+      >
+        <i data-lucide="library" class="w-5 h-5"></i>
+        <span class="text-[11px]">찬양 보관함</span>
+      </button>
+      <button
+        onclick="switchTab('setlist')"
+        id="nav-btn-setlist"
+        class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 font-medium transition"
+      >
+        <i data-lucide="list-music" class="w-5 h-5"></i>
+        <span class="text-[11px]">콘티 짜기</span>
+      </button>
+      <button
+        onclick="switchTab('backup')"
+        id="nav-btn-backup"
+        class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-600 font-medium transition"
+      >
+        <i data-lucide="database" class="w-5 h-5"></i>
+        <span class="text-[11px]">백업/안내</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL 1: ADD / EDIT SONG SLOT ==================== -->
+  <div id="song-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h3 id="song-modal-title" class="text-lg font-bold text-slate-900">새 찬양 슬롯 추가</h3>
+        <button onclick="closeSongModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <form id="song-form" onsubmit="saveSongSlot(event)" class="p-5 space-y-4 overflow-y-auto flex-1">
+        <input type="hidden" id="song-id-input" />
+
+        <!-- Title & Key Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">찬양 제목 <span class="text-rose-500">*</span></label>
+            <input
+              type="text"
+              id="song-title-input"
+              required
+              placeholder="예: 은혜 (손경민)"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">곡 키 (Key)</label>
+            <select
+              id="song-key-input"
+              class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+            >
+              <option value="C">C</option>
+              <option value="C# / Db">C# / Db</option>
+              <option value="D">D</option>
+              <option value="Eb">Eb</option>
+              <option value="E">E</option>
+              <option value="F">F</option>
+              <option value="F# / Gb">F# / Gb</option>
+              <option value="G" selected>G</option>
+              <option value="Ab">Ab</option>
+              <option value="A">A</option>
+              <option value="Bb">Bb</option>
+              <option value="B">B</option>
+              <option value="Cm">Cm (단조)</option>
+              <option value="Dm">Dm (단조)</option>
+              <option value="Em">Em (단조)</option>
+              <option value="Fm">Fm (단조)</option>
+              <option value="Gm">Gm (단조)</option>
+              <option value="Am">Am (단조)</option>
+              <option value="Bm">Bm (단조)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Reference Link -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">참고 영상 링크 (YouTube 등)</label>
+          <div class="relative">
+            <i data-lucide="link" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="url"
+              id="song-link-input"
+              placeholder="https://youtu.be/..."
+              class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+            />
+          </div>
+        </div>
+
+        <!-- Category Multi-Select -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-bold text-slate-700">카테고리 선택 <span class="font-normal text-slate-400">(중복 선택 가능)</span></label>
+            <button
+              type="button"
+              onclick="openCategoryModal()"
+              class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5"
+            >
+              <i data-lucide="plus" class="w-3 h-3"></i>
+              <span>새 카테고리</span>
+            </button>
+          </div>
+          <div id="song-category-selector" class="flex flex-wrap gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Song Form Builder -->
+        <div class="bg-indigo-50/60 p-3.5 rounded-2xl border border-indigo-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-indigo-950">송폼 (Song Form) 구성</label>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="backspaceSongForm()"
+                class="text-[11px] font-medium text-slate-600 hover:text-slate-900 bg-white px-2 py-1 rounded-lg border border-slate-200 flex items-center gap-1"
+              >
+                <i data-lucide="delete" class="w-3 h-3"></i>
+                <span>지우기</span>
+              </button>
+              <button
+                type="button"
+                onclick="clearSongForm()"
+                class="text-[11px] font-medium text-rose-600 hover:text-rose-800 bg-white px-2 py-1 rounded-lg border border-rose-200"
+              >
+                초기화
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Song Form Chips -->
+          <div class="flex flex-wrap gap-1.5" id="songform-chips">
+            <!-- Populated by JS -->
+          </div>
+
+          <input
+            type="text"
+            id="song-form-input"
+            placeholder="위 버튼을 누르거나 직접 입력 (예: Intro - V - PC - C - B - C)"
+            class="w-full px-3.5 py-2.5 bg-white border border-indigo-200 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        <!-- Notes / BPM / Tips -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">인도자 메모 (템포, 시작 코드, 전환 포인트 등)</label>
+          <textarea
+            id="song-notes-input"
+            rows="2"
+            placeholder="예: BPM 72, 피아노 아르페지오로 잔잔하게 시작. 2절 후렴부터 드럼 인."
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+          ></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-2 flex gap-2">
+          <button
+            type="button"
+            onclick="closeSongModal()"
+            class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition"
+          >
+            취소
+          </button>
+          <button
+            type="submit"
+            class="flex-2 w-2/3 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm shadow-md transition"
+          >
+            저장하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: NEW SETLIST MODAL ==================== -->
+  <div id="new-setlist-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">새 콘티 만들기</h3>
+        <button onclick="closeNewSetlistModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-full">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="createSetlist(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">예배 날짜</label>
+          <input
+            type="date"
+            id="new-setlist-date"
+            required
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">예배 / 모임 이름 <span class="text-rose-500">*</span></label>
+          <input
+            type="text"
+            id="new-setlist-title"
+            required
+            placeholder="예: 주일 2부 예배, 금요철야 기도회"
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeNewSetlistModal()"
+            class="flex-1 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl text-sm"
+          >
+            취소
+          </button>
+          <button
+            type="submit"
+            class="flex-1 py-2.5 bg-indigo-600 text-white font-semibold rounded-xl text-sm shadow-sm"
+          >
+            콘티 생성
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SONG PICKER FOR SETLIST ==================== -->
+  <div id="picker-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl h-[85vh] sm:h-[75vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">콘티에 넣을 찬양 선택</h3>
+          <p class="text-xs text-slate-500">보관함에서 곡을 터치해 추가하세요</p>
+        </div>
+        <button onclick="closeSongPickerModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+      <div class="p-3.5 border-b border-slate-100 bg-slate-50 shrink-0 space-y-2.5">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="picker-search-input"
+            oninput="renderPickerList()"
+            placeholder="제목 또는 키(예: G, A)로 검색..."
+            class="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div id="picker-category-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div id="picker-list-container" class="flex-1 overflow-y-auto p-3.5 space-y-2">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="p-3.5 border-t border-slate-100 bg-white shrink-0">
+        <button
+          onclick="closeSongPickerModal()"
+          class="w-full py-2.5 bg-slate-800 text-white font-semibold rounded-xl text-sm"
+        >
+          완료
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: WORSHIP STAGE MODE (FULLSCREEN VIEW) ==================== -->
+  <div id="worship-mode-modal" class="fixed inset-0 z-50 hidden bg-slate-950 text-white flex flex-col">
+    <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between bg-slate-900 shrink-0">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">WORSHIP STAGE VIEW</span>
+        <h2 id="worship-mode-title" class="text-base font-bold text-white">콘티 제목</h2>
+      </div>
+      <button
+        onclick="closeWorshipMode()"
+        class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5"
+      >
+        <i data-lucide="minimize-2" class="w-4 h-4"></i>
+        <span>닫기</span>
+      </button>
+    </div>
+
+    <div id="worship-mode-content" class="flex-1 overflow-y-auto p-4 space-y-4 max-w-3xl w-full mx-auto">
+      <!-- High contrast stage cards populated by JS -->
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION DIALOG ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h4 id="confirm-title" class="font-bold text-slate-900 text-base">삭제 확인</h4>
+          <p id="confirm-message" class="text-xs text-slate-600 mt-0.5 leading-relaxed">정말 삭제하시겠습니까?</p>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button
+          onclick="closeConfirmModal()"
+          class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm"
+        >
+          취소
+        </button>
+        <button
+          id="confirm-action-btn"
+          class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl text-sm"
+        >
+          삭제
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: CATEGORY MANAGEMENT MODAL ==================== -->
+  <div id="category-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">카테고리 관리</h3>
+          <p class="text-xs text-slate-500">찬양을 분류할 카테고리를 추가하거나 삭제합니다</p>
+        </div>
+        <button onclick="closeCategoryModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Add New Category Form -->
+        <form onsubmit="addCategory(event)" class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-3">
+          <label class="block text-xs font-bold text-slate-700">새 카테고리 추가</label>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="new-category-name"
+              required
+              maxlength="16"
+              placeholder="예: 축복송, 성찬, 청년부"
+              class="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <button
+              type="submit"
+              class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs shrink-0 transition"
+            >
+              추가
+            </button>
+          </div>
+          <!-- Color Swatch Selector -->
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-medium text-slate-500 shrink-0">배지 색상:</span>
+            <div id="category-color-picker" class="flex flex-wrap gap-1.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </form>
+
+        <!-- Existing Categories List -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-600 px-1">등록된 카테고리 목록</div>
+          <div id="category-manage-list" class="space-y-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-100 bg-white shrink-0">
+        <button
+          onclick="closeCategoryModal()"
+          class="w-full py-2.5 bg-slate-800 text-white font-semibold rounded-xl text-sm"
+        >
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900/95 text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-lg flex items-center gap-2 whitespace-nowrap">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400"></i>
+    <span id="toast-message">저장되었습니다</span>
+  </div>
+
+  <script>
+    // ==================== STATE & STORAGE KEYS ====================
+    const STORAGE_SONGS_KEY = 'praisenote_songs_v1';
+    const STORAGE_SETLISTS_KEY = 'praisenote_setlists_v1';
+    const STORAGE_ACTIVE_SETLIST_KEY = 'praisenote_active_setlist_v1';
+    const STORAGE_CATEGORIES_KEY = 'praisenote_categories_v1';
+
+    const CATEGORY_COLORS = [
+      { id: 'amber', label: '앰버', badge: 'bg-amber-100 text-amber-800 border-amber-200', dot: 'bg-amber-500' },
+      { id: 'indigo', label: '인디고', badge: 'bg-indigo-100 text-indigo-800 border-indigo-200', dot: 'bg-indigo-500' },
+      { id: 'emerald', label: '에메랄드', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', dot: 'bg-emerald-500' },
+      { id: 'rose', label: '로즈', badge: 'bg-rose-100 text-rose-800 border-rose-200', dot: 'bg-rose-500' },
+      { id: 'sky', label: '스카이', badge: 'bg-sky-100 text-sky-800 border-sky-200', dot: 'bg-sky-500' },
+      { id: 'purple', label: '퍼플', badge: 'bg-purple-100 text-purple-800 border-purple-200', dot: 'bg-purple-500' },
+      { id: 'slate', label: '슬레이트', badge: 'bg-slate-200 text-slate-800 border-slate-300', dot: 'bg-slate-600' }
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat-fast', name: '빠른 찬양 (경배)', color: 'amber' },
+      { id: 'cat-slow', name: '느린 찬양 (예배/기도)', color: 'indigo' },
+      { id: 'cat-opening', name: '입례/오프닝', color: 'emerald' },
+      { id: 'cat-dedication', name: '결단/헌신', color: 'rose' },
+      { id: 'cat-season', name: '시즌/절기', color: 'purple' }
+    ];
+
+    const MUSICAL_KEYS = ['전체', 'C', 'C# / Db', 'D', 'Eb', 'E', 'F', 'F# / Gb', 'G', 'Ab', 'A', 'Bb', 'B', '단조(Minor)'];
+    const SONGFORM_TOKENS = [
+      { label: 'Intro', code: 'Intro' },
+      { label: 'Verse 1', code: 'V1' },
+      { label: 'Verse 2', code: 'V2' },
+      { label: 'Verse', code: 'V' },
+      { label: 'Pre-Chorus', code: 'PC' },
+      { label: 'Chorus', code: 'C' },
+      { label: 'Bridge', code: 'B' },
+      { label: 'Interlude', code: 'Interlude' },
+      { label: 'Outro', code: 'Outro' },
+      { label: 'Tag', code: 'Tag' },
+      { label: 'x2', code: 'x2' },
+      { label: '반복', code: '(반복)' }
+    ];
+
+    let songs = [];
+    let setlists = [];
+    let categories = [];
+    let activeSetlistId = null;
+    let selectedKeyFilter = '전체';
+    let selectedCategoryFilter = '전체';
+    let pickerCategoryFilter = '전체';
+    let selectedModalCategoryIds = [];
+    let selectedNewCategoryColor = 'amber';
+    let searchQuery = '';
+    let pendingConfirmCallback = null;
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      renderCategoryFilters();
+      renderKeyFilters();
+      renderSongFormChips();
+      renderSongs();
+      renderSetlistSelector();
+      renderActiveSetlist();
+      updateStats();
+      lucide.createIcons();
+
+      // Search input listeners
+      const searchInput = document.getElementById('search-song-input');
+      const clearBtn = document.getElementById('clear-search-btn');
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim();
+        clearBtn.classList.toggle('hidden', searchQuery === '');
+        renderSongs();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchQuery = '';
+        clearBtn.classList.add('hidden');
+        renderSongs();
+      });
+    });
+
+    function loadData() {
+      try {
+        const rawCategories = localStorage.getItem(STORAGE_CATEGORIES_KEY);
+        const rawSongs = localStorage.getItem(STORAGE_SONGS_KEY);
+        const rawSetlists = localStorage.getItem(STORAGE_SETLISTS_KEY);
+        const savedActiveId = localStorage.getItem(STORAGE_ACTIVE_SETLIST_KEY);
+
+        if (rawCategories) {
+          categories = JSON.parse(rawCategories);
+        } else {
+          categories = [...DEFAULT_CATEGORIES];
+          saveCategoriesToStorage();
+        }
+
+        if (rawSongs) {
+          songs = JSON.parse(rawSongs).map(s => ({
+            ...s,
+            categoryIds: Array.isArray(s.categoryIds) ? s.categoryIds : []
+          }));
+        } else {
+          // Sample starter songs so the worship leader can immediately test the workflow
+          songs = [
+            {
+              id: 'song-sample-1',
+              title: '은혜 (손경민)',
+              key: 'G',
+              categoryIds: ['cat-slow', 'cat-dedication'],
+              link: 'https://www.youtube.com/results?search_query=%EC%9D%80%ED%98%9C+%EC%86%90%EA%B2%BD%EB%AF%BC',
+              songForm: 'Intro - V1 - V2 - C - Interlude - V2 - C - B - C x2 - Outro',
+              notes: '잔잔하게 건반으로 시작. 2절 후렴부터 전체 악기 빌드업.',
+              createdAt: Date.now() - 30000
+            },
+            {
+              id: 'song-sample-2',
+              title: '주의 이름 높이며 (Lord I Lift Your Name on High)',
+              key: 'G',
+              categoryIds: ['cat-fast', 'cat-opening'],
+              link: 'https://www.youtube.com/results?search_query=%EC%A3%BC%EC%9D%98+%EC%9D%B4%EB%A6%84+%EB%86%92%EC%9D%B4%EB%A9%B0',
+              songForm: 'Intro - V - C - V - C x2 - Outro',
+              notes: '밝고 경쾌한 템포. 첫 곡이나 여는 찬양으로 적합.',
+              createdAt: Date.now() - 20000
+            },
+            {
+              id: 'song-sample-3',
+              title: '감사함으로 (주님께 감사드리라)',
+              key: 'A',
+              categoryIds: ['cat-fast', 'cat-season'],
+              link: 'https://www.youtube.com/results?search_query=%EA%B0%90%EC%82%AC%ED%95%A8%EC%9C%BC%EB%A1%9C+%EC%B0%AC%EC%96%91',
+              songForm: 'Intro - V - PC - C - B - C x2 - Outro',
+              notes: 'G키 찬양에서 A키로 반음/온음 올려서 연결하기 좋음.',
+              createdAt: Date.now() - 10000
+            }
+          ];
+          saveSongsToStorage();
+        }
+
+        if (rawSetlists) {
+          setlists = JSON.parse(rawSetlists);
+        } else {
+          const todayStr = new Date().toISOString().split('T')[0];
+          setlists = [
+            {
+              id: 'setlist-sample-1',
+              date: todayStr,
+              title: '주일예배 찬양 콘티 (샘플)',
+              items: [
+                { uid: 'item-1', songId: 'song-sample-2', memo: '밝게 인사 후 시작' },
+                { uid: 'item-2', songId: 'song-sample-1', memo: '멘트 없이 바로 연결' },
+                { uid: 'item-3', songId: 'song-sample-3', memo: 'G -> A 키업 후 후렴 반복' }
+              ]
+            }
+          ];
+          saveSetlistsToStorage();
+        }
+
+        if (savedActiveId && setlists.some(s => s.id === savedActiveId)) {
+          activeSetlistId = savedActiveId;
+        } else if (setlists.length > 0) {
+          activeSetlistId = setlists[0].id;
+        }
+      } catch (err) {
+        console.error('데이터 불러오기 오류:', err);
+      }
+    }
+
+    function saveCategoriesToStorage() {
+      localStorage.setItem(STORAGE_CATEGORIES_KEY, JSON.stringify(categories));
+    }
+
+    function saveSongsToStorage() {
+      localStorage.setItem(STORAGE_SONGS_KEY, JSON.stringify(songs));
+      updateStats();
+    }
+
+    function saveSetlistsToStorage() {
+      localStorage.setItem(STORAGE_SETLISTS_KEY, JSON.stringify(setlists));
+      if (activeSetlistId) {
+        localStorage.setItem(STORAGE_ACTIVE_SETLIST_KEY, activeSetlistId);
+      }
+      updateStats();
+    }
+
+    // ==================== NAVIGATION TABS ====================
+    function switchTab(tabName) {
+      const tabs = ['library', 'setlist', 'backup'];
+      tabs.forEach(t => {
+        const section = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`nav-btn-${t}`);
+        if (t === tabName) {
+          section.classList.remove('hidden');
+          btn.classList.remove('text-slate-400', 'font-medium');
+          btn.classList.add('text-indigo-600', 'font-semibold');
+        } else {
+          section.classList.add('hidden');
+          btn.classList.add('text-slate-400', 'font-medium');
+          btn.classList.remove('text-indigo-600', 'font-semibold');
+        }
+      });
+
+      if (tabName === 'setlist') {
+        renderSetlistSelector();
+        renderActiveSetlist();
+      } else if (tabName === 'backup') {
+        updateStats();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== SONG LIBRARY RENDERING & LOGIC ====================
+    function getCategoryColorStyle(colorId) {
+      return CATEGORY_COLORS.find(c => c.id === colorId) || CATEGORY_COLORS[0];
+    }
+
+    function renderCategoryBadges(categoryIds) {
+      if (!Array.isArray(categoryIds) || categoryIds.length === 0) return '';
+      return categoryIds
+        .map(catId => categories.find(c => c.id === catId))
+        .filter(Boolean)
+        .map(cat => {
+          const style = getCategoryColorStyle(cat.color);
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${style.badge}">${escapeHtml(cat.name)}</span>`;
+        })
+        .join('');
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filter-bar');
+      if (!container) return;
+
+      const allOption = { id: '전체', name: '전체 카테고리', color: null };
+      const list = [allOption, ...categories];
+
+      container.innerHTML = list.map(cat => {
+        const isSelected = selectedCategoryFilter === cat.id;
+        const baseClasses = 'px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer shrink-0 flex items-center gap-1.5';
+        const activeClasses = isSelected
+          ? 'bg-indigo-600 text-white shadow-xs'
+          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+        const dotHtml = cat.color
+          ? `<span class="w-2 h-2 rounded-full ${isSelected ? 'bg-white' : getCategoryColorStyle(cat.color).dot}"></span>`
+          : '';
+        return `<button type="button" onclick="selectCategoryFilter('${cat.id}')" class="${baseClasses} ${activeClasses}">${dotHtml}<span>${escapeHtml(cat.name)}</span></button>`;
+      }).join('');
+    }
+
+    function selectCategoryFilter(catId) {
+      selectedCategoryFilter = catId;
+      renderCategoryFilters();
+      renderSongs();
+    }
+
+    function renderKeyFilters() {
+      const container = document.getElementById('key-filter-bar');
+      container.innerHTML = MUSICAL_KEYS.map(key => {
+        const isSelected = selectedKeyFilter === key;
+        const baseClasses = 'px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer shrink-0';
+        const activeClasses = isSelected
+          ? 'bg-indigo-950 text-white shadow-xs'
+          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+        return `<button type="button" onclick="selectKeyFilter('${key}')" class="${baseClasses} ${activeClasses}">${key}</button>`;
+      }).join('');
+    }
+
+    function selectKeyFilter(key) {
+      selectedKeyFilter = key;
+      renderKeyFilters();
+      renderSongs();
+    }
+
+    function formatSongFormBadges(songFormStr) {
+      if (!songFormStr || !songFormStr.trim()) {
+        return '<span class="text-xs text-slate-400 italic">송폼 미입력</span>';
+      }
+      // Split by '-' or '->' or ','
+      const parts = songFormStr.split(/\s*(?:->|-|,)\s*/).filter(Boolean);
+      return parts.map((part, idx) => {
+        let badgeStyle = 'bg-slate-100 text-slate-700 border-slate-200';
+        const upper = part.toUpperCase();
+        if (upper.startsWith('C')) badgeStyle = 'bg-amber-50 text-amber-800 border-amber-200 font-bold';
+        else if (upper.startsWith('B')) badgeStyle = 'bg-rose-50 text-rose-700 border-rose-200 font-semibold';
+        else if (upper.startsWith('PC')) badgeStyle = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+
+        const arrow = idx < parts.length - 1 ? '<span class="text-slate-300 text-[10px] mx-0.5">›</span>' : '';
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs border ${badgeStyle}">${escapeHtml(part)}</span>${arrow}`;
+      }).join('');
+    }
+
+    function renderSongs() {
+      const container = document.getElementById('song-list-container');
+      const countLabel = document.getElementById('song-count-label');
+
+      const filtered = songs.filter(song => {
+        const matchesQuery =
+          !searchQuery ||
+          song.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          (song.notes && song.notes.toLowerCase().includes(searchQuery.toLowerCase()));
+
+        let matchesKey = true;
+        if (selectedKeyFilter === '단조(Minor)') {
+          matchesKey = song.key.includes('m');
+        } else if (selectedKeyFilter !== '전체') {
+          matchesKey = song.key === selectedKeyFilter;
+        }
+
+        const matchesCategory =
+          selectedCategoryFilter === '전체' ||
+          (Array.isArray(song.categoryIds) && song.categoryIds.includes(selectedCategoryFilter));
+
+        return matchesQuery && matchesKey && matchesCategory;
+      });
+
+      countLabel.textContent = `검색된 찬양 ${filtered.length}곡 (전체 ${songs.length}곡)`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2">
+            <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="music-2" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-700">조건에 맞는 찬양이 없습니다</p>
+            <p class="text-xs text-slate-500">필터를 초기화하거나 우측 상단의 '+ 새 찬양' 버튼을 눌러 곡을 추가해 보세요.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(song => {
+        const categoryBadgesHtml = renderCategoryBadges(song.categoryIds);
+        return `
+        <article class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs hover:border-indigo-200 transition space-y-3">
+          <!-- Card Header: Key Badge + Title + Link -->
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="px-2.5 py-1 rounded-xl bg-indigo-950 text-amber-300 font-bold text-xs tracking-wide shrink-0 mt-0.5 shadow-2xs">
+                ${escapeHtml(song.key)}
+              </span>
+              <div class="min-w-0">
+                <h3 class="text-base font-bold text-slate-900 leading-snug break-words">${escapeHtml(song.title)}</h3>
+                ${categoryBadgesHtml ? `<div class="flex flex-wrap gap-1 mt-1.5">${categoryBadgesHtml}</div>` : ''}
+                ${song.notes ? `<p class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">${escapeHtml(song.notes)}</p>` : ''}
+              </div>
+            </div>
+
+            ${song.link ? `
+              <a
+                href="${escapeHtml(song.link)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shrink-0 p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition flex items-center gap-1 text-xs font-semibold"
+                title="참고 영상 열기"
+              >
+                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">영상</span>
+              </a>
+            ` : ''}
+          </div>
+
+          <!-- Song Form Row -->
+          <div class="bg-slate-50/80 px-3 py-2 rounded-xl border border-slate-100 flex flex-wrap items-center gap-y-1">
+            <span class="text-[11px] font-bold text-slate-400 mr-2 shrink-0">송폼</span>
+            <div class="flex flex-wrap items-center gap-y-1">
+              ${formatSongFormBadges(song.songForm)}
+            </div>
+          </div>
+
+          <!-- Card Footer Actions -->
+          <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+            <div class="flex items-center gap-1">
+              <button
+                onclick="openSongModal('${song.id}')"
+                class="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg flex items-center gap-1 transition"
+              >
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                <span>수정</span>
+              </button>
+              <button
+                onclick="confirmDeleteSong('${song.id}')"
+                class="px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg flex items-center gap-1 transition"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>삭제</span>
+              </button>
+            </div>
+
+            <button
+              onclick="quickAddSongToActiveSetlist('${song.id}')"
+              class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 active:bg-indigo-200 text-indigo-700 font-semibold rounded-xl text-xs flex items-center gap-1 transition"
+            >
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+              <span>콘티에 담기</span>
+            </button>
+          </div>
+        </article>
+      `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // ==================== SONG MODAL & SONG FORM CHIPS ====================
+    function renderSongModalCategorySelector() {
+      const container = document.getElementById('song-category-selector');
+      if (!container) return;
+
+      if (categories.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-400">등록된 카테고리가 없습니다. '새 카테고리'를 눌러 추가해 보세요.</span>`;
+        return;
+      }
+
+      container.innerHTML = categories.map(cat => {
+        const isSelected = selectedModalCategoryIds.includes(cat.id);
+        const style = getCategoryColorStyle(cat.color);
+        const activeClasses = isSelected
+          ? `${style.badge} ring-2 ring-indigo-500/40 font-bold`
+          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+        return `
+          <button
+            type="button"
+            onclick="toggleModalCategory('${cat.id}')"
+            class="px-2.5 py-1.5 rounded-xl text-xs border flex items-center gap-1.5 transition ${activeClasses}"
+          >
+            <span class="w-2 h-2 rounded-full ${style.dot}"></span>
+            <span>${escapeHtml(cat.name)}</span>
+            ${isSelected ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function toggleModalCategory(catId) {
+      if (selectedModalCategoryIds.includes(catId)) {
+        selectedModalCategoryIds = selectedModalCategoryIds.filter(id => id !== catId);
+      } else {
+        selectedModalCategoryIds.push(catId);
+      }
+      renderSongModalCategorySelector();
+    }
+
+    function renderSongFormChips() {
+      const container = document.getElementById('songform-chips');
+      container.innerHTML = SONGFORM_TOKENS.map(token => `
+        <button
+          type="button"
+          onclick="appendSongFormToken('${token.code}')"
+          class="px-2.5 py-1.5 bg-white hover:bg-indigo-600 hover:text-white active:scale-95 text-indigo-900 border border-indigo-200 rounded-lg text-xs font-semibold shadow-2xs transition"
+        >
+          +${token.label}
+        </button>
+      `).join('');
+    }
+
+    function appendSongFormToken(code) {
+      const input = document.getElementById('song-form-input');
+      const current = input.value.trim();
+      if (!current) {
+        input.value = code;
+      } else if (code === 'x2' || code === '(반복)') {
+        input.value = `${current} ${code}`;
+      } else {
+        input.value = `${current} - ${code}`;
+      }
+    }
+
+    function backspaceSongForm() {
+      const input = document.getElementById('song-form-input');
+      const parts = input.value.split(/\s*-\s*/).filter(Boolean);
+      parts.pop();
+      input.value = parts.join(' - ');
+    }
+
+    function clearSongForm() {
+      document.getElementById('song-form-input').value = '';
+    }
+
+    function openSongModal(songId = null) {
+      const modal = document.getElementById('song-modal');
+      const titleEl = document.getElementById('song-modal-title');
+      const idInput = document.getElementById('song-id-input');
+      const nameInput = document.getElementById('song-title-input');
+      const keyInput = document.getElementById('song-key-input');
+      const linkInput = document.getElementById('song-link-input');
+      const formInput = document.getElementById('song-form-input');
+      const notesInput = document.getElementById('song-notes-input');
+
+      if (songId) {
+        const song = songs.find(s => s.id === songId);
+        if (!song) return;
+        titleEl.textContent = '찬양 슬롯 수정';
+        idInput.value = song.id;
+        nameInput.value = song.title;
+        keyInput.value = song.key;
+        linkInput.value = song.link || '';
+        formInput.value = song.songForm || '';
+        notesInput.value = song.notes || '';
+        selectedModalCategoryIds = Array.isArray(song.categoryIds) ? [...song.categoryIds] : [];
+      } else {
+        titleEl.textContent = '새 찬양 슬롯 추가';
+        idInput.value = '';
+        nameInput.value = '';
+        keyInput.value = 'G';
+        linkInput.value = '';
+        formInput.value = '';
+        notesInput.value = '';
+        selectedModalCategoryIds = [];
+      }
+
+      renderSongModalCategorySelector();
+      modal.classList.remove('hidden');
+      setTimeout(() => nameInput.focus(), 100);
+    }
+
+    function closeSongModal() {
+      document.getElementById('song-modal').classList.add('hidden');
+    }
+
+    function saveSongSlot(event) {
+      event.preventDefault();
+      const id = document.getElementById('song-id-input').value;
+      const title = document.getElementById('song-title-input').value.trim();
+      const key = document.getElementById('song-key-input').value;
+      const link = document.getElementById('song-link-input').value.trim();
+      const songForm = document.getElementById('song-form-input').value.trim();
+      const notes = document.getElementById('song-notes-input').value.trim();
+      const categoryIds = [...selectedModalCategoryIds];
+
+      if (!title) return;
+
+      if (id) {
+        const idx = songs.findIndex(s => s.id === id);
+        if (idx !== -1) {
+          songs[idx] = { ...songs[idx], title, key, categoryIds, link, songForm, notes };
+          showToast('찬양 정보가 수정되었습니다');
+        }
+      } else {
+        const newSong = {
+          id: 'song-' + Date.now(),
+          title,
+          key,
+          categoryIds,
+          link,
+          songForm,
+          notes,
+          createdAt: Date.now()
+        };
+        songs.unshift(newSong);
+        showToast('새 찬양이 보관함에 추가되었습니다');
+      }
+
+      saveSongsToStorage();
+      renderSongs();
+      renderActiveSetlist();
+      closeSongModal();
+    }
+
+    function confirmDeleteSong(songId) {
+      const song = songs.find(s => s.id === songId);
+      if (!song) return;
+      openConfirmModal(
+        '찬양 삭제',
+        `'${song.title}' 곡을 보관함에서 삭제할까요?`,
+        () => {
+          songs = songs.filter(s => s.id !== songId);
+          // Also remove from setlists
+          setlists.forEach(sl => {
+            sl.items = sl.items.filter(item => item.songId !== songId);
+          });
+          saveSongsToStorage();
+          saveSetlistsToStorage();
+          renderSongs();
+          renderActiveSetlist();
+          showToast('찬양이 삭제되었습니다');
+        }
+      );
+    }
+
+    // ==================== SETLIST BUILDER LOGIC ====================
+    function renderSetlistSelector() {
+      const select = document.getElementById('setlist-select');
+      const toolbar = document.getElementById('setlist-toolbar');
+      const deleteBtn = document.getElementById('delete-setlist-btn');
+
+      if (setlists.length === 0) {
+        select.innerHTML = '<option value="">생성된 콘티가 없습니다</option>';
+        toolbar.classList.add('opacity-50', 'pointer-events-none');
+        deleteBtn.classList.add('hidden');
+        return;
+      }
+
+      toolbar.classList.remove('opacity-50', 'pointer-events-none');
+      deleteBtn.classList.remove('hidden');
+
+      if (!activeSetlistId || !setlists.some(s => s.id === activeSetlistId)) {
+        activeSetlistId = setlists[0].id;
+      }
+
+      select.innerHTML = setlists.map(sl => {
+        const selected = sl.id === activeSetlistId ? 'selected' : '';
+        return `<option value="${sl.id}" ${selected}>[${sl.date}] ${escapeHtml(sl.title)} (${sl.items.length}곡)</option>`;
+      }).join('');
+    }
+
+    function handleSetlistChange(newId) {
+      activeSetlistId = newId;
+      saveSetlistsToStorage();
+      renderActiveSetlist();
+    }
+
+    function openNewSetlistModal() {
+      const dateInput = document.getElementById('new-setlist-date');
+      const titleInput = document.getElementById('new-setlist-title');
+      dateInput.value = new Date().toISOString().split('T')[0];
+      titleInput.value = '';
+      document.getElementById('new-setlist-modal').classList.remove('hidden');
+      setTimeout(() => titleInput.focus(), 100);
+    }
+
+    function closeNewSetlistModal() {
+      document.getElementById('new-setlist-modal').classList.add('hidden');
+    }
+
+    function createSetlist(event) {
+      event.preventDefault();
+      const date = document.getElementById('new-setlist-date').value;
+      const title = document.getElementById('new-setlist-title').value.trim();
+      if (!title) return;
+
+      const newSl = {
+        id: 'setlist-' + Date.now(),
+        date,
+        title,
+        items: []
+      };
+      setlists.unshift(newSl);
+      activeSetlistId = newSl.id;
+      saveSetlistsToStorage();
+      renderSetlistSelector();
+      renderActiveSetlist();
+      closeNewSetlistModal();
+      showToast('새 콘티가 생성되었습니다');
+    }
+
+    function confirmDeleteSetlist() {
+      const current = setlists.find(s => s.id === activeSetlistId);
+      if (!current) return;
+      openConfirmModal(
+        '콘티 삭제',
+        `'[${current.date}] ${current.title}' 콘티를 삭제할까요? (보관함의 곡들은 유지됩니다)`,
+        () => {
+          setlists = setlists.filter(s => s.id !== activeSetlistId);
+          activeSetlistId = setlists.length > 0 ? setlists[0].id : null;
+          saveSetlistsToStorage();
+          renderSetlistSelector();
+          renderActiveSetlist();
+          showToast('콘티가 삭제되었습니다');
+        }
+      );
+    }
+
+    function quickAddSongToActiveSetlist(songId) {
+      if (setlists.length === 0) {
+        const todayStr = new Date().toISOString().split('T')[0];
+        const defaultSl = {
+          id: 'setlist-' + Date.now(),
+          date: todayStr,
+          title: '새 예배 콘티',
+          items: []
+        };
+        setlists.push(defaultSl);
+        activeSetlistId = defaultSl.id;
+      }
+
+      const targetSetlist = setlists.find(s => s.id === activeSetlistId);
+      if (!targetSetlist) return;
+
+      targetSetlist.items.push({
+        uid: 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        songId,
+        memo: ''
+      });
+
+      saveSetlistsToStorage();
+      renderSetlistSelector();
+      renderActiveSetlist();
+
+      const song = songs.find(s => s.id === songId);
+      showToast(`'${song ? song.title : '곡'}'이(가) 콘티에 담겼습니다`);
+    }
+
+    function renderActiveSetlist() {
+      const container = document.getElementById('active-setlist-container');
+      const current = setlists.find(s => s.id === activeSetlistId);
+
+      if (!current) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-3">
+            <p class="text-sm font-semibold text-slate-700">먼저 새 콘티를 만들어 주세요</p>
+            <button onclick="openNewSetlistModal()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold">
+              + 새 콘티 만들기
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (current.items.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-2">
+            <div class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-500 flex items-center justify-center mx-auto">
+              <i data-lucide="list-music" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-700">콘티에 담긴 찬양이 아직 없습니다</p>
+            <p class="text-xs text-slate-500">상단의 '곡 추가' 버튼을 눌러 찬양 보관함에서 곡을 골라보세요.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = current.items.map((item, index) => {
+        const song = songs.find(s => s.id === item.songId);
+        if (!song) return '';
+
+        const prevSong = index > 0 ? songs.find(s => s.id === current.items[index - 1].songId) : null;
+        const keyTransitionBadge = prevSong
+          ? `<span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${prevSong.key === song.key ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+               ${prevSong.key === song.key ? '동일 키 유지' : `${prevSong.key} → ${song.key} 전환`}
+             </span>`
+          : '';
+        const categoryBadgesHtml = renderCategoryBadges(song.categoryIds);
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+            <!-- Top Row: Number, Key, Title, Reorder & Delete -->
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <div class="w-7 h-7 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                  ${index + 1}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-lg bg-indigo-950 text-amber-300 font-bold text-xs">
+                      ${escapeHtml(song.key)}
+                    </span>
+                    <h4 class="text-base font-bold text-slate-900 truncate">${escapeHtml(song.title)}</h4>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    ${keyTransitionBadge}
+                    ${categoryBadgesHtml}
+                    ${song.link ? `<a href="${escapeHtml(song.link)}" target="_blank" rel="noopener noreferrer" class="text-xs text-rose-600 hover:underline flex items-center gap-0.5 font-medium"><i data-lucide="external-link" class="w-3 h-3"></i>영상</a>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Reorder & Remove Controls -->
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  onclick="moveSetlistItem(${index}, -1)"
+                  ${index === 0 ? 'disabled' : ''}
+                  class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                  title="위로 이동"
+                >
+                  <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                </button>
+                <button
+                  onclick="moveSetlistItem(${index}, 1)"
+                  ${index === current.items.length - 1 ? 'disabled' : ''}
+                  class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30"
+                  title="아래로 이동"
+                >
+                  <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </button>
+                <button
+                  onclick="removeSetlistItem(${index})"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 ml-0.5"
+                  title="콘티에서 제외"
+                >
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Song Form Display -->
+            <div class="bg-slate-50 px-3 py-2 rounded-xl border border-slate-100 flex flex-wrap items-center gap-y-1">
+              ${formatSongFormBadges(song.songForm)}
+            </div>
+
+            <!-- Setlist-specific Performance Memo -->
+            <div class="flex items-center gap-2">
+              <i data-lucide="message-square" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+              <input
+                type="text"
+                value="${escapeHtml(item.memo || '')}"
+                onchange="updateSetlistItemMemo(${index}, this.value)"
+                placeholder="이번 예배 흐름/멘트 메모 (예: 후렴 2번 반복 후 기도)"
+                class="w-full text-xs bg-transparent border-b border-dashed border-slate-200 focus:border-indigo-500 py-1 text-slate-700 focus:outline-none"
+              />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function moveSetlistItem(index, direction) {
+      const current = setlists.find(s => s.id === activeSetlistId);
+      if (!current) return;
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= current.items.length) return;
+
+      const temp = current.items[index];
+      current.items[index] = current.items[newIndex];
+      current.items[newIndex] = temp;
+
+      saveSetlistsToStorage();
+      renderActiveSetlist();
+    }
+
+    function removeSetlistItem(index) {
+      const current = setlists.find(s => s.id === activeSetlistId);
+      if (!current) return;
+      current.items.splice(index, 1);
+      saveSetlistsToStorage();
+      renderSetlistSelector();
+      renderActiveSetlist();
+    }
+
+    function updateSetlistItemMemo(index, newMemo) {
+      const current = setlists.find(s => s.id === activeSetlistId);
+      if (!current || !current.items[index]) return;
+      current.items[index].memo = newMemo.trim();
+      saveSetlistsToStorage();
+    }
+
+    // ==================== SONG PICKER MODAL ====================
+    function openSongPickerModal() {
+      if (!activeSetlistId) {
+        showToast('먼저 새 콘티를 만들어 주세요');
+        return;
+      }
+      document.getElementById('picker-search-input').value = '';
+      pickerCategoryFilter = '전체';
+      renderPickerCategoryBar();
+      renderPickerList();
+      document.getElementById('picker-modal').classList.remove('hidden');
+    }
+
+    function closeSongPickerModal() {
+      document.getElementById('picker-modal').classList.add('hidden');
+    }
+
+    function renderPickerCategoryBar() {
+      const container = document.getElementById('picker-category-bar');
+      if (!container) return;
+
+      const list = [{ id: '전체', name: '전체', color: null }, ...categories];
+      container.innerHTML = list.map(cat => {
+        const isSelected = pickerCategoryFilter === cat.id;
+        const classes = isSelected
+          ? 'bg-indigo-600 text-white'
+          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+        return `<button type="button" onclick="selectPickerCategory('${cat.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 transition ${classes}">${escapeHtml(cat.name)}</button>`;
+      }).join('');
+    }
+
+    function selectPickerCategory(catId) {
+      pickerCategoryFilter = catId;
+      renderPickerCategoryBar();
+      renderPickerList();
+    }
+
+    function renderPickerList() {
+      const container = document.getElementById('picker-list-container');
+      const query = document.getElementById('picker-search-input').value.trim().toLowerCase();
+      const current = setlists.find(s => s.id === activeSetlistId);
+
+      const filtered = songs.filter(s => {
+        const matchesQuery =
+          !query ||
+          s.title.toLowerCase().includes(query) ||
+          s.key.toLowerCase().includes(query);
+        const matchesCat =
+          pickerCategoryFilter === '전체' ||
+          (Array.isArray(s.categoryIds) && s.categoryIds.includes(pickerCategoryFilter));
+        return matchesQuery && matchesCat;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-center text-xs text-slate-500 py-8">일치하는 찬양이 없습니다.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(song => {
+        const countInSetlist = current ? current.items.filter(i => i.songId === song.id).length : 0;
+        const categoryBadgesHtml = renderCategoryBadges(song.categoryIds);
+        return `
+          <div
+            onclick="quickAddSongToActiveSetlist('${song.id}'); renderPickerList();"
+            class="p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 active:bg-indigo-100 cursor-pointer flex items-center justify-between gap-3 transition"
+          >
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-indigo-950 text-amber-300 font-bold text-xs shrink-0">${escapeHtml(song.key)}</span>
+                <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(song.title)}</span>
+              </div>
+              ${categoryBadgesHtml ? `<div class="flex flex-wrap gap-1 mt-1">${categoryBadgesHtml}</div>` : ''}
+              <p class="text-[11px] text-slate-500 truncate mt-1">${escapeHtml(song.songForm || '송폼 없음')}</p>
+            </div>
+            <div class="shrink-0 flex items-center gap-1.5">
+              ${countInSetlist > 0 ? `<span class="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">${countInSetlist}회 담김</span>` : ''}
+              <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // ==================== CATEGORY MANAGEMENT MODAL ====================
+    function openCategoryModal() {
+      document.getElementById('new-category-name').value = '';
+      renderCategoryColorPicker();
+      renderCategoryManageList();
+      document.getElementById('category-modal').classList.remove('hidden');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('category-modal').classList.add('hidden');
+      renderCategoryFilters();
+      renderSongModalCategorySelector();
+      renderSongs();
+      renderActiveSetlist();
+    }
+
+    function renderCategoryColorPicker() {
+      const container = document.getElementById('category-color-picker');
+      if (!container) return;
+      container.innerHTML = CATEGORY_COLORS.map(c => {
+        const isSelected = selectedNewCategoryColor === c.id;
+        return `
+          <button
+            type="button"
+            onclick="selectNewCategoryColor('${c.id}')"
+            class="w-6 h-6 rounded-full ${c.dot} flex items-center justify-center transition ${isSelected ? 'ring-2 ring-offset-2 ring-slate-800 scale-110' : 'opacity-75 hover:opacity-100'}"
+            title="${c.label}"
+          >
+            ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-white"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectNewCategoryColor(colorId) {
+      selectedNewCategoryColor = colorId;
+      renderCategoryColorPicker();
+    }
+
+    function addCategory(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('new-category-name');
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      if (categories.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        showToast('이미 동일한 이름의 카테고리가 있습니다');
+        return;
+      }
+
+      const newCat = {
+        id: 'cat-' + Date.now(),
+        name,
+        color: selectedNewCategoryColor
+      };
+      categories.push(newCat);
+      saveCategoriesToStorage();
+      nameInput.value = '';
+      renderCategoryManageList();
+      renderCategoryFilters();
+      renderSongModalCategorySelector();
+      showToast(`'${name}' 카테고리가 추가되었습니다`);
+    }
+
+    function renderCategoryManageList() {
+      const container = document.getElementById('category-manage-list');
+      if (!container) return;
+
+      if (categories.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">등록된 카테고리가 없습니다.</p>`;
+        return;
+      }
+
+      container.innerHTML = categories.map(cat => {
+        const style = getCategoryColorStyle(cat.color);
+        const usageCount = songs.filter(s => Array.isArray(s.categoryIds) && s.categoryIds.includes(cat.id)).length;
+        return `
+          <div class="flex items-center justify-between p-2.5 bg-white border border-slate-200 rounded-xl">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold border ${style.badge}">${escapeHtml(cat.name)}</span>
+              <span class="text-[11px] text-slate-400">${usageCount}곡 사용 중</span>
+            </div>
+            <button
+              type="button"
+              onclick="confirmDeleteCategory('${cat.id}')"
+              class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+              title="카테고리 삭제"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function confirmDeleteCategory(catId) {
+      const target = categories.find(c => c.id === catId);
+      if (!target) return;
+      openConfirmModal(
+        '카테고리 삭제',
+        `'${target.name}' 카테고리를 삭제할까요? (기존 곡들은 삭제되지 않고 태그만 해제됩니다)`,
+        () => {
+          categories = categories.filter(c => c.id !== catId);
+          songs.forEach(s => {
+            if (Array.isArray(s.categoryIds)) {
+              s.categoryIds = s.categoryIds.filter(id => id !== catId);
+            }
+          });
+          selectedModalCategoryIds = selectedModalCategoryIds.filter(id => id !== catId);
+          if (selectedCategoryFilter === catId) selectedCategoryFilter = '전체';
+          if (pickerCategoryFilter === catId) pickerCategoryFilter = '전체';
+
+          saveCategoriesToStorage();
+          saveSongsToStorage();
+          renderCategoryManageList();
+          renderCategoryFilters();
+          renderSongModalCategorySelector();
+          renderSongs();
+          renderActiveSetlist();
+          showToast('카테고리가 삭제되었습니다');
+        }
+      );
+    }
+
+    // ==================== WORSHIP STAGE MODE & SHARE COPY ====================
+    function openWorshipMode() {
+      const current = setlists.find(s => s.id === activeSetlistId);
+      if (!current || current.items.length === 0) {
+        showToast('콘티에 곡을 먼저 담아주세요');
+        return;
+      }
+
+      document.getElementById('worship-mode-title').textContent = `[${current.date}] ${current.title}`;
+      const content = document.getElementById('worship-mode-content');
+
+      content.innerHTML = current.items.map((item, idx) => {
+        const song = songs.find(s => s.id === item.songId);
+        if (!song) return '';
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-amber-400 text-slate-950 font-extrabold text-sm flex items-center justify-center shrink-0">
+                  ${idx + 1}
+                </span>
+                <h3 class="text-lg font-bold text-white">${escapeHtml(song.title)}</h3>
+              </div>
+              <span class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-extrabold text-sm shrink-0">
+                ${escapeHtml(song.key)} Key
+              </span>
+            </div>
+
+            <div class="bg-slate-950/90 px-3.5 py-2.5 rounded-xl border border-slate-800 text-amber-300 font-semibold text-sm tracking-wide leading-relaxed">
+              ${escapeHtml(song.songForm || '송폼 미지정')}
+            </div>
+
+            ${(item.memo || song.notes) ? `
+              <div class="text-xs text-slate-300 space-y-1 pt-0.5">
+                ${item.memo ? `<p class="text-emerald-400 font-medium">▸ 콘티 메모: ${escapeHtml(item.memo)}</p>` : ''}
+                ${song.notes ? `<p class="text-slate-400">▸ 기본 메모: ${escapeHtml(song.notes)}</p>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('worship-mode-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeWorshipMode() {
+      document.getElementById('worship-mode-modal').classList.add('hidden');
+    }
+
+    function copySetlistToClipboard() {
+      const current = setlists.find(s => s.id === activeSetlistId);
+      if (!current || current.items.length === 0) {
+        showToast('복사할 곡이 콘티에 없습니다');
+        return;
+      }
+
+      const lines = [`📅 [${current.date}] ${current.title}`, ''];
+      current.items.forEach((item, idx) => {
+        const song = songs.find(s => s.id === item.songId);
+        if (!song) return;
+        lines.push(`${idx + 1}. ${song.title} (${song.key})`);
+        if (song.songForm) lines.push(`   • 송폼: ${song.songForm}`);
+        if (item.memo) lines.push(`   • 메모: ${item.memo}`);
+        if (song.link) lines.push(`   • 링크: ${song.link}`);
+        lines.push('');
+      });
+
+      const text = lines.join('\n').trim();
+
+      // Use textarea fallback for maximum compatibility across mobile webviews & iframes
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('콘티가 클립보드에 복사되었습니다! 카톡에 붙여넣으세요');
+      } catch (err) {
+        showToast('복사에 실패했습니다');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ==================== BACKUP & RESTORE (JSON) ====================
+    function updateStats() {
+      const songStat = document.getElementById('stat-songs-count');
+      const setlistStat = document.getElementById('stat-setlists-count');
+      if (songStat) songStat.textContent = `${songs.length}곡`;
+      if (setlistStat) setlistStat.textContent = `${setlists.length}개`;
+    }
+
+    function exportDataJSON() {
+      const payload = {
+        app: 'PraiseNote',
+        exportedAt: new Date().toISOString(),
+        categories,
+        songs,
+        setlists
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().split('T')[0];
+      a.href = url;
+      a.download = `PraiseNote_백업_${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('백업 파일이 다운로드되었습니다');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.songs) || !Array.isArray(parsed.setlists)) {
+            throw new Error('올바른 백업 파일 형식이 아닙니다.');
+          }
+          if (Array.isArray(parsed.categories)) {
+            categories = parsed.categories;
+            saveCategoriesToStorage();
+          }
+          songs = parsed.songs.map(s => ({
+            ...s,
+            categoryIds: Array.isArray(s.categoryIds) ? s.categoryIds : []
+          }));
+          setlists = parsed.setlists;
+          activeSetlistId = setlists.length > 0 ? setlists[0].id : null;
+          selectedCategoryFilter = '전체';
+          saveSongsToStorage();
+          saveSetlistsToStorage();
+          renderCategoryFilters();
+          renderSongs();
+          renderSetlistSelector();
+          renderActiveSetlist();
+          updateStats();
+          showToast(`복원 완료! (찬양 ${songs.length}곡, 콘티 ${setlists.length}개)`);
+        } catch (err) {
+          showToast('파일을 읽을 수 없습니다. 올바른 JSON 백업 파일인지 확인하세요.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== UTILITIES (CONFIRM MODAL, TOAST, ESCAPE) ====================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      pendingConfirmCallback = onConfirm;
+
+      const actionBtn = document.getElementById('confirm-action-btn');
+      actionBtn.onclick = () => {
+        if (pendingConfirmCallback) pendingConfirmCallback();
+        closeConfirmModal();
+      };
+
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
