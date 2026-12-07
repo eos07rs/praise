@@ -167,14 +167,6 @@
           >
             <!-- Populated by JS -->
           </select>
-          <button
-            id="delete-setlist-btn"
-            onclick="confirmDeleteSetlist()"
-            class="p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl border border-slate-200 transition"
-            title="현재 콘티 삭제"
-          >
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-          </button>
         </div>
 
         <!-- Setlist Action Buttons -->
@@ -1957,17 +1949,14 @@
     function renderSetlistSelector() {
       const select = document.getElementById('setlist-select');
       const toolbar = document.getElementById('setlist-toolbar');
-      const deleteBtn = document.getElementById('delete-setlist-btn');
 
       if (setlists.length === 0) {
         select.innerHTML = '<option value="">생성된 콘티가 없습니다</option>';
         toolbar.classList.add('opacity-50', 'pointer-events-none');
-        deleteBtn.classList.add('hidden');
         return;
       }
 
       toolbar.classList.remove('opacity-50', 'pointer-events-none');
-      deleteBtn.classList.remove('hidden');
 
       if (!activeSetlistId || !setlists.some(s => s.id === activeSetlistId)) {
         activeSetlistId = setlists[0].id;
